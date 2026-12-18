@@ -1,0 +1,30 @@
+# Render Blueprint – a paid Starter plan and the persistent disk may incur charges.
+services:
+  - type: web
+    name: varosfigyelo-k2
+    runtime: node
+    plan: starter
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: varosfigyelo-storage
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: SEED_SAMPLE_ISSUES
+        value: true
+      - key: MAX_AI_REQUESTS_PER_DAY
+        value: 100
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: PUBLIC_CONTACT_EMAIL
+        sync: false
