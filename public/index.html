@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="VárosFigyelő – közösségi hibabejelentő térkép, K2 közösségi webalkalmazás" />
+  <title>VárosFigyelő · Közösségi hibabejelentő térkép</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav-inner">
+      <a class="brand" href="#top" aria-label="VárosFigyelő kezdőlap"><span class="brand-mark">⌖</span><span>város<span class="brand-accent">figyelő</span><small>KÖZÖSSÉGI HIBATÉRKÉP</small></span></a>
+      <div class="nav-right"><span class="app-tag">K2 · ISKOLAI PROJEKT</span><span id="ai-state" class="ai-state"><span class="state-dot"></span> Kapcsolódás…</span><a class="nav-action" href="#uj-bejelentes">+ Új bejelentés</a></div>
+    </div>
+  </header>
+  <main id="top" class="shell">
+    <section class="hero">
+      <div><div class="overline"><span class="overline-line"></span> EGYÜTT EGY JOBB VÁROSÉRT</div><h1>Látod a problémát?<br/><em>Jelezd a térképen.</em></h1><p>Bejelentések egy helyen. Átlátható prioritások. Segítség a közterületi hibák gyorsabb felismerésében.</p></div>
+      <div class="hero-badge"><span>✳</span><strong>Apró jelzés.<br/>Nagy változás.</strong><small>A beküldött hibák közös adatbázisban jelennek meg.</small></div>
+    </section>
+    <p class="sample-notice" id="sample-notice" hidden>ℹ️ A térképen előre betöltött, <strong>fiktív mintabejelentések</strong> is láthatók. Ezek nem ellenőrzött, valódi közterületi hibák.</p>
+    <section class="stat-grid" aria-label="Összesítő adatok">
+      <div class="stat-card"><div class="stat-top"><span>Összes bejelentés</span><span class="stat-ico peach">▤</span></div><strong id="stat-reports">0</strong><small>A rendszerben rögzítve</small></div>
+      <div class="stat-card"><div class="stat-top"><span>Aktív hibák</span><span class="stat-ico blue">◎</span></div><strong id="stat-active">0</strong><small>Még megoldásra vár</small></div>
+      <div class="stat-card"><div class="stat-top"><span>Magas prioritású</span><span class="stat-ico yellow">⚡</span></div><strong id="stat-urgent">0</strong><small>Kritikus és magas</small></div>
+      <div class="stat-card"><div class="stat-top"><span>Összevont jelzések</span><span class="stat-ico green">⇄</span></div><strong id="stat-merged">0</strong><small>Az ismétlődő bejelentések</small></div>
+    </section>
+    <section class="workspace">
+      <article class="surface map-section">
+        <div class="section-head"><div><span class="eyebrow">ÉLŐ ÁTTEKINTÉS</span><h2>Hibatérkép</h2><p>Keress rá egy címre az űrlapon, vagy válassz egy pontot a térképen.</p></div><span class="map-counter" id="map-counter">0 helyszín</span></div>
+        <div class="map-wrap"><div id="map" role="application" aria-label="Interaktív hibabejelentő térkép"></div><div id="offline-map" class="offline-map" hidden><div class="offline-river"></div><div class="offline-label">Budapest · térkép előnézet</div><div class="offline-note">A részletes térképhez internetkapcsolat szükséges.<br/>A koordináták kézzel is megadhatók.</div></div><div class="map-hint"><span class="hint-dot"></span> Kattints a térképre a hely megjelöléséhez</div></div>
+        <div class="map-footer"><div class="legend"><span><i class="lg-dot" style="background:#e97d57"></i>Kátyú</span><span><i class="lg-dot" style="background:#e3a03f"></i>Lámpa</span><span><i class="lg-dot" style="background:#49b391"></i>Szemét</span><span><i class="lg-dot" style="background:#708adc"></i>Közterület</span></div><span>© OpenStreetMap-közreműködők · Nominatim címkeresés</span></div>
+      </article>
+      <article class="surface form-section" id="uj-bejelentes">
+        <div class="section-head compact"><div><span class="eyebrow">ÚJ HIBA JELZÉSE</span><h2>Bejelentés beküldése</h2><p>Adj meg egy rövid leírást és helyszínt.</p></div><div class="form-icon">✎</div></div>
+        <form id="report-form">
+          <label for="description">Mi történt? <span class="required">*</span></label>
+          <textarea id="description" required minlength="12" maxlength="1200" placeholder="Például: Mély kátyú az út közepén, balesetveszélyes..." rows="4"></textarea>
+          <div class="field-note">A kategóriát a rendszer a leírás és – MI esetén – a kép alapján ajánlja.</div>
+          <label for="photo">Fénykép <span class="optional">(opcionális)</span></label>
+          <label class="upload" for="photo"><span class="upload-icon">↑</span><span><strong>Fénykép feltöltése</strong><small>JPG, PNG vagy WEBP · max. 4 MB</small></span><span class="upload-arrow">＋</span></label>
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+          <div id="photo-preview" class="photo-preview" hidden><img id="preview-img" alt="A kiválasztott hibafotó előnézete"/><button id="remove-photo" type="button">Kép eltávolítása ×</button></div>
+          <div class="location-heading"><label>Helyszín <span class="required">*</span></label><button type="button" id="locate" class="text-button">◎ Saját helyzetem</button></div>
+          <label for="address" class="address-label">Utca, házszám, város <span class="optional">(cím alapján is kereshetsz)</span></label>
+          <div class="address-row"><input id="address" type="text" minlength="4" maxlength="200" autocomplete="street-address" placeholder="Pl. Budapest, Kossuth Lajos utca 1." aria-describedby="address-note" /><button id="search-address" type="button" class="address-button">⌕ Cím keresése</button></div>
+          <div id="address-note" class="field-note address-note">Írd be a címet, és kattints a „Cím keresése” gombra. A térkép odaugrik, a koordináták automatikusan kitöltődnek. A jelölő a térképen pontosítható.</div>
+          <div class="coords"><div><label for="lat">Szélesség (vagy kézzel)</label><input id="lat" type="number" step="any" min="-90" max="90" placeholder="47.4979" required /></div><div><label for="lng">Hosszúság (vagy kézzel)</label><input id="lng" type="number" step="any" min="-180" max="180" placeholder="19.0402" required /></div></div>
+          <div id="form-feedback" class="form-feedback" aria-live="polite"></div>
+          <button id="submit-btn" class="submit-btn" type="submit"><span>Bejelentés elemzése és mentése</span><span>↗</span></button>
+          <div class="privacy-note">🔒 A bejelentések és fényképek a szerveren tárolódnak. A feltöltött képek nyilvánosan láthatók. Személyes adatot ne tölts fel!</div>
+        </form>
+      </article>
+    </section>
+    <section class="feed-section" id="bejelentesek">
+      <div class="feed-heading"><div><span class="eyebrow">KÖZÖSSÉGI ÁTTEKINTÉS</span><h2>Bejelentett problémák</h2><p>Prioritás szerint rendezve, az azonos hibák összevonásával.</p></div><div class="feed-tools"><input type="search" id="search" placeholder="⌕  Keresés a bejelentésekben" aria-label="Keresés" /><select id="category-filter" aria-label="Kategória szűrése"><option value="all">Minden kategória</option><option value="katyu">Kátyú</option><option value="lampa">Közvilágítás</option><option value="szemet">Szemét</option><option value="kozterulet">Közterületi eszköz</option><option value="egyeb">Egyéb</option></select><select id="status-filter" aria-label="Állapot szűrése"><option value="all">Minden állapot</option><option value="new">Új</option><option value="progress">Folyamatban</option><option value="resolved">Megoldva</option></select></div></div>
+      <div id="feed" class="feed-grid"></div><p class="disclaimer">Közösségi projekt · nincs kapcsolat önkormányzati ügykezelő rendszerrel. Ne ossz meg személyes adatot vagy azonosítható személyt ábrázoló fotót.</p>
+    </section>
+    <footer><span>© VárosFigyelő · K2 házi feladat</span><span>Tervezve a közösségi odafigyeléshez.</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
